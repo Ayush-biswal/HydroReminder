@@ -180,7 +180,24 @@ def whatsapp_webhook():
         hashlib.sha256
     ).hexdigest()
 
-    if not hmac.compare_digest(signature, expected_signature):
+    # if not hmac.compare_digest(signature, expected_signature):
+    #     return "Invalid signature", 403
+    app.logger.info(
+    "Webhook signature header present: %s",
+    bool(signature)
+    )
+
+    signature_valid = hmac.compare_digest(
+        signature,
+        expected_signature
+    )
+
+    app.logger.info(
+        "Webhook signature valid: %s",
+        signature_valid
+    )
+
+    if not signature_valid:
         return "Invalid signature", 403
 
     payload = request.get_json(silent=True) or {}
