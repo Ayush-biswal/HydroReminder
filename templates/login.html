@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroReminder 💗</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ffe0ec, #f9b9d2);
+        }
+        .login {
+            width: 90%;
+            max-width: 360px;
+            padding: 35px 25px;
+            text-align: center;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 35px #d77a9a55;
+        }
+        h2 { color: #d65b91; }
+        p { color: #888; }
+        input, button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+        input {
+            border: 1px solid #f0b4ce;
+            outline: none;
+        }
+        button {
+            border: none;
+            background: #e77eaa;
+            color: white;
+            cursor: pointer;
+        }
+        #error { color: #d33; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="login">
+        <h2>Welcome back! 🎀</h2>
+        <p>A little private space for us 💗</p>
+
+        <form id="loginForm">
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter our secret password"
+                required
+            >
+            <button type="submit">Unlock 💕</button>
+        </form>
+
+        <p id="error"></p>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById("password").value;
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ password })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = "/";
+            } else {
+                document.getElementById("error").textContent =
+                    result.message || "Something went wrong.";
+            }
+        });
+    </script>
+</body>
+</html>

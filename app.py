@@ -3,7 +3,9 @@ import re
 import random
 from datetime import datetime, date, timedelta
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session, redirect, url_for
+from functools import wraps
+import hmac
 from dotenv import load_dotenv
 from sqlalchemy import inspect, text, func
 
@@ -15,6 +17,10 @@ load_dotenv()
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
+
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
 
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("FLASK_SECRET_KEY is not configured.")
@@ -28,6 +34,22 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+
+LOGIN_PASSWORD = os.getenv("HYDRO_PASSWORD")
+
+
+def login_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not LOGIN_PASSWORD:
+            return jsonify(success=False, message="Authentication is not configured."), 500
+
+        if not session.get("authenticated"):
+            return jsonify(success=False, message="Please log in first."), 401
+
+        return func(*args, **kwargs)
+
+    return wrapper
 
 
 # CREATE DATABASE TABLES AND UPDATE EXISTING DATABASE
@@ -49,21 +71,48 @@ with app.app_context():
             )
 
 
+# LOGIN AND LOGOUT
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        password = request.form.get("password", "")
+
+        if LOGIN_PASSWORD and hmac.compare_digest(password, LOGIN_PASSWORD):
+            session["authenticated"] = True
+            return jsonify(success=True)
+
+        return jsonify(success=False, message="Incorrect password."), 401
+
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify(success=True)
+
 # BASIC ROUTES
 
 @app.route("/")
 def home():
+    if not session.get("authenticated"):
+        return redirect(url_for("login"))
+
     return render_template("index.html")
+
+
+@app.route("/dashboard")
+def dashboard():
+    if not session.get("authenticated"):
+        return redirect(url_for("login"))
+
+    return render_template("dashboard.html")
 
 
 @app.route("/verify")
 def verify():
     return render_template("verify.html")
-
-
-@app.route("/dashboard")
-def dashboard():
-    return render_template("dashboard.html")
 
 
 # HELPER FUNCTIONS
@@ -178,6 +227,7 @@ def get_achievements(user, total, streak):
 # SAVE REMINDER SETTINGS
 
 @app.route("/api/reminders", methods=["POST"])
+@login_required
 def save_reminders():
     data = request.get_json(silent=True) or {}
 
@@ -257,6 +307,7 @@ def save_reminders():
 # GET REMINDER STATUS
 
 @app.route("/api/reminders/status")
+@login_required
 def reminder_status():
     user = get_user(request.args.get("phone"))
 
@@ -274,6 +325,7 @@ def reminder_status():
 # PAUSE / RESUME REMINDERS
 
 @app.route("/api/reminders/toggle", methods=["POST"])
+@login_required
 def toggle_reminders():
     data = request.get_json(silent=True) or {}
 
@@ -323,6 +375,7 @@ def toggle_reminders():
 # REMINDER HISTORY
 
 @app.route("/api/reminders/history")
+@login_required
 def reminder_history():
     user = get_user(request.args.get("phone"))
 
@@ -360,6 +413,7 @@ def reminder_history():
 # WATER TRACKER DASHBOARD
 
 @app.route("/api/water", methods=["GET"])
+@login_required
 def water_dashboard():
     user = get_user(request.args.get("phone"))
 
@@ -425,6 +479,7 @@ def water_dashboard():
 # ADD WATER
 
 @app.route("/api/water", methods=["POST"])
+@login_required
 def add_water():
     data = request.get_json(silent=True) or {}
 
@@ -478,6 +533,7 @@ def add_water():
 # UPDATE DAILY WATER GOAL
 
 @app.route("/api/water/goal", methods=["POST"])
+@login_required
 def update_goal():
     data = request.get_json(silent=True) or {}
 
@@ -525,6 +581,7 @@ def update_goal():
 # PERSONAL SURPRISES
 
 @app.route("/api/surprise")
+@login_required
 def surprise():
     notes = [
         "A little reminder: you're someone's favourite person. 💗",
