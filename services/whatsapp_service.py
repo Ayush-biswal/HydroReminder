@@ -41,6 +41,7 @@ def send_reminder(number, message):
                 "type": "body",
                 "parameters": [{
                     "type": "text",
+                    "parameter_name": "reminder_message",
                     "text": message
                 }]
             }]
