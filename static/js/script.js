@@ -394,6 +394,8 @@ async function loadReminderStatus() {
 
         remindersActive = data.active;
 
+        document.getElementById("consent").checked = data.consent;
+
         updateReminderButton();
 
     } catch (error) {

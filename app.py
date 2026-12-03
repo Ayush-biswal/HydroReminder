@@ -487,9 +487,9 @@ def reminder_status():
 
     return jsonify(
         success=True,
-        active=user.active
+        active=user.active,
+        consent=user.consent
     )
-
 
 # PAUSE / RESUME REMINDERS
 
