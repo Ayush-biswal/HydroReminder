@@ -1,7 +1,7 @@
 import os
 import re
 import random
-from datetime import datetime, date, timedelta
+from datetime import datetime, timedelta
 
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 from functools import wraps
@@ -9,7 +9,7 @@ import hmac
 import hashlib
 from threading import Lock
 from dotenv import load_dotenv
-from sqlalchemy import inspect, text, func
+from sqlalchemy import inspect, text
 
 from database.database import db, User, ReminderLog, WaterEntry
 from services.scheduler import start_scheduler, send_scheduled_reminder
@@ -308,43 +308,44 @@ def valid_time(value):
         return False
 
 
-def today_total(user):
-    total = db.session.query(
-        func.coalesce(func.sum(WaterEntry.amount_ml), 0)
-    ).filter(
-        WaterEntry.user_id == user.id,
-        func.date(WaterEntry.logged_at) == date.today()
-    ).scalar()
+IST_OFFSET = timedelta(hours=5, minutes=30)
 
-    return int(total or 0)
+
+def local_today():
+    # Timestamps are stored in UTC; days are counted in India time.
+    return (datetime.utcnow() + IST_OFFSET).date()
 
 
 def daily_totals(user, days=370):
-    start = date.today() - timedelta(days=days - 1)
+    start = local_today() - timedelta(days=days - 1)
+    start_utc = datetime.combine(start, datetime.min.time()) - IST_OFFSET
 
     rows = db.session.query(
-        func.date(WaterEntry.logged_at),
-        func.sum(WaterEntry.amount_ml)
+        WaterEntry.logged_at,
+        WaterEntry.amount_ml
     ).filter(
         WaterEntry.user_id == user.id,
-        WaterEntry.logged_at >= datetime.combine(
-            start, datetime.min.time()
-        )
-    ).group_by(
-        func.date(WaterEntry.logged_at)
+        WaterEntry.logged_at >= start_utc
     ).all()
 
-    return {
-        day: int(amount or 0)
-        for day, amount in rows
-    }
+    totals = {}
+
+    for logged_at, amount in rows:
+        day = (logged_at + IST_OFFSET).date().isoformat()
+        totals[day] = totals.get(day, 0) + amount
+
+    return totals
+
+
+def today_total(user):
+    return daily_totals(user, 1).get(local_today().isoformat(), 0)
 
 
 def calculate_streak(user):
     totals = daily_totals(user)
     goal = user.daily_goal_ml or 2000
 
-    current_day = date.today()
+    current_day = local_today()
 
     if totals.get(current_day.isoformat(), 0) < goal:
         current_day -= timedelta(days=1)
@@ -564,7 +565,7 @@ def reminder_history():
             "message": log.message,
             "status": log.status,
             "attempted_at": (
-                log.attempted_at.isoformat()
+                log.attempted_at.isoformat() + "Z"
                 if log.attempted_at else None
             ),
             "error": log.error
@@ -619,7 +620,7 @@ def water_dashboard():
     weekly = []
 
     for i in range(6, -1, -1):
-        day = date.today() - timedelta(days=i)
+        day = local_today() - timedelta(days=i)
         amount = weekly_totals.get(day.isoformat(), 0)
 
         weekly.append({
