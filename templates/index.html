@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Please Drink Water ♡</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        🎀 Please Drink Water ♡
+    </div>
+
+    <div class="nav-links">
+        <a href="#home" class="active">Home</a>
+        <a href="#water">Water Tracker</a>
+        <a href="#reminders">Reminders</a>
+        <a href="#history">History</a>
+    </div>
+
+    <div class="nav-love">
+        ♡ For You ♡
+    </div>
+
+</nav>
+
+
+<!-- MAIN SECTION -->
+
+<main class="main-layout" id="home">
+
+    <!-- LEFT PANEL -->
+
+    <section class="left-panel">
+
+        <div class="greeting">
+
+            <h1>Hi Cutie! ♡</h1>
+
+            <p>
+                Let's make sure you<br>
+                stay hydrated...
+            </p>
+
+            <p class="funny-text">
+                Because being pretty is hard work 😾💗
+            </p>
+
+            <div class="speech-bubble" id="duck-message">
+                Drink water, my favourite human! ♡
+            </div>
+
+        </div>
+
+
+        <!-- VIDEO CARD -->
+
+        <div class="meme-card" id="memes">
+
+            <h3>🎬 Today's Mood Video 🎬</h3>
+
+            <div class="video-frame">
+
+                <video controls autoplay muted loop playsinline>
+
+                    <source
+                        src="{{ url_for('static', filename='videos/skeleton-shield.webm') }}"
+                        type="video/webm">
+
+                    Your browser does not support this video.
+
+                </video>
+
+            </div>
+
+            <p>
+                Me protecting you from dehydration 😭💗
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CENTRE DUCK -->
+
+    <section class="photo-section">
+
+        <div class="photo-aura"></div>
+
+        <img
+            class="her-photo"
+            src="{{ url_for('static', filename='images/duck.webp') }}"
+            alt="Cute HydroReminder duck">
+
+        <span class="decoration heart-a">💗</span>
+        <span class="decoration heart-b">✨</span>
+        <span class="decoration heart-c">🎀</span>
+        <span class="decoration heart-d">♡</span>
+        <span class="decoration extra-heart">💕</span>
+
+    </section>
+
+
+    <!-- RIGHT PANEL -->
+
+    <section class="right-panel" id="reminders">
+
+        <div class="settings-card">
+
+            <h2>💌 Set Your Reminders ♡</h2>
+
+
+            <div class="form-group">
+
+                <label for="phone">
+                    💬 WhatsApp Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="+91 Enter number">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="interval">
+                    ⌛ Remind me every
+                </label>
+
+                <select id="interval">
+
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">90 minutes</option>
+                    <option value="120">2 hours</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    🕒 Active between
+                </label>
+
+                <div class="time-row">
+
+                    <input
+                        type="time"
+                        id="start-time"
+                        value="09:00">
+
+                    <span>to</span>
+
+                    <input
+                        type="time"
+                        id="end-time"
+                        value="23:00">
+
+                </div>
+
+            </div>
+
+
+            <label class="consent">
+
+                <input
+                    type="checkbox"
+                    id="consent">
+
+                I agree to receive WhatsApp hydration reminders.
+
+            </label>
+
+
+            <button
+                class="start-button"
+                onclick="saveSettings()">
+
+                💗 Start Reminders ♡
+
+            </button>
+
+            <p id="status-message" aria-live="polite"></p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- WATER TRACKER -->
+
+<section class="content-section" id="water">
+
+    <div class="section-heading">
+
+        <h2>💧 My Daily Hydration</h2>
+
+        <p>
+            Every sip counts, pretty girl! ♡
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-grid">
+
+
+        <!-- WATER INTAKE -->
+
+        <div class="glass-card water-card">
+
+            <div class="water-top">
+
+                <div>
+
+                    <h3>Today's water intake</h3>
+
+                    <p>
+                        <strong id="water-total">0</strong>
+                        ml /
+
+                        <span id="water-goal-label">2000</span>
+                        ml
+                    </p>
+
+                </div>
+
+                <span class="water-icon">💧</span>
+
+            </div>
+
+
+            <div class="progress-track">
+
+                <div
+                    class="progress-fill"
+                    id="water-progress">
+                </div>
+
+            </div>
+
+
+            <p id="water-percent">
+                0% completed
+            </p>
+
+
+            <!-- ADD WATER BUTTONS -->
+
+            <div class="water-buttons">
+
+                <button onclick="addWater(100)">
+                    +100 ml
+                </button>
+
+                <button onclick="addWater(200)">
+                    +200 ml
+                </button>
+
+                <button onclick="addWater(250)">
+                    +250 ml
+                </button>
+
+                <button onclick="addWater(500)">
+                    +500 ml
+                </button>
+
+            </div>
+
+
+            <!-- DAILY GOAL -->
+
+            <div class="goal-editor">
+
+                <label for="daily-goal">
+                    Daily goal (ml)
+                </label>
+
+                <input
+                    type="number"
+                    id="daily-goal"
+                    min="500"
+                    max="5000"
+                    step="100"
+                    value="2000">
+
+                <button onclick="saveWaterGoal()">
+                    Save goal
+                </button>
+
+            </div>
+
+            <p id="water-status" aria-live="polite"></p>
+
+        </div>
+
+
+        <!-- DUCK MOOD -->
+
+        <div class="glass-card duck-card">
+
+            <img
+                src="{{ url_for('static', filename='images/duck.webp') }}"
+                alt="Hydration duck">
+
+            <h3 id="duck-mood">
+                Sleepy Duck 🥺
+            </h3>
+
+            <p id="duck-mood-message">
+                The duck is waiting for your first sip.
+            </p>
+
+            <button onclick="randomMessage()">
+                Cheer me up ♡
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HYDRATION STREAK -->
+
+<section class="content-section" id="streaks">
+
+    <div class="section-heading">
+
+        <h2>🔥 Your Hydration Journey</h2>
+
+        <p>
+            Little sips, big achievements.
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-grid">
+
+
+        <div class="glass-card streak-card">
+
+            <span class="big-emoji">🔥</span>
+
+            <h3>
+                <span id="streak-count">0</span>
+                day streak
+            </h3>
+
+            <p>
+                Keep your hydration habit going!
+            </p>
+
+        </div>
+
+
+        <div class="glass-card weekly-card">
+
+            <h3>📅 Last 7 Days</h3>
+
+            <div
+                id="weekly-progress"
+                class="weekly-progress">
+
+                <p>
+                    Add your first glass to see your progress.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ACHIEVEMENTS -->
+
+<section class="content-section" id="achievements">
+
+    <div class="section-heading">
+
+        <h2>🏆 Duck's Achievement Shelf</h2>
+
+        <p>
+            Unlock badges as you build your hydration habit.
+        </p>
+
+    </div>
+
+
+    <div
+        id="achievement-list"
+        class="achievement-grid">
+    </div>
+
+</section>
+
+
+<!-- REMINDER HISTORY -->
+
+<section class="content-section" id="history">
+
+    <div class="section-heading">
+
+        <h2>🔔 Reminder History</h2>
+
+        <p>
+            A little record of the duck's hard work.
+        </p>
+
+    </div>
+
+
+    <div class="glass-card history-card">
+
+        <div class="history-heading">
+
+            <h3>Recent reminders ♡</h3>
+
+            <button onclick="loadHistory()">
+                ↻ Refresh
+            </button>
+
+        </div>
+
+
+        <div id="history-list">
+
+            <p>
+                Enter your WhatsApp number in reminder settings
+                to view history.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PERSONAL SURPRISES -->
+
+<section class="content-section" id="surprises">
+
+    <div class="surprise-card">
+
+        <div class="surprise-envelope">
+            💌
+        </div>
+
+        <h2>
+            A Little Something For You ♡
+        </h2>
+
+        <p id="surprise-message">
+            You deserve a little happiness today.
+        </p>
+
+        <button onclick="getSurprise()">
+            Open a little surprise 🎀
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- BOTTOM FEATURE CARDS -->
+
+<section class="feature-cards">
+
+    <button onclick="document.getElementById('water').scrollIntoView({behavior:'smooth'})">
+
+        💧
+
+        <span>
+            Stay Hydrated
+        </span>
+
+    </button>
+
+
+    <button onclick="document.getElementById('reminders').scrollIntoView({behavior:'smooth'})">
+
+        🔔
+
+        <span>
+            Cute Reminders
+        </span>
+
+    </button>
+
+
+    <button onclick="document.getElementById('surprises').scrollIntoView({behavior:'smooth'})">
+
+        💌
+
+        <span>
+            Little Surprises
+        </span>
+
+    </button>
+
+</section>
+
+
+<footer>
+    Made with an unreasonable amount of love 💗
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

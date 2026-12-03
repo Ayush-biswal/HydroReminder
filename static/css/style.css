@@ -1,0 +1,1422 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --pink: #ff83b4;
+    --pink-dark: #ec5797;
+    --text: #fff5fb;
+    --glass: rgba(255,255,255,.20);
+    --border: rgba(255,255,255,.65);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: 'Quicksand', sans-serif;
+    color: var(--text);
+    background:
+        linear-gradient(rgba(100,25,75,.20), rgba(100,25,75,.20)),
+        url("../images/hello-kitty-bedroom.png") center center / cover fixed no-repeat;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, transparent, #ff75aa25);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.background-glow {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #ffffff10, transparent 65%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* NAVBAR */
+
+.navbar {
+    width: 92%;
+    max-width: 1450px;
+    min-height: 72px;
+    margin: 12px auto;
+    padding: 12px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border: 1px solid var(--border);
+    border-radius: 45px;
+    background: rgba(255,255,255,.18);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 5px 30px #42102b35;
+    position: relative;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: white;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px #ff79ad;
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: white;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #ffb5d4;
+    transform: translateY(-2px);
+}
+
+.nav-love {
+    border: 1px solid #ffffffa0;
+    border-radius: 30px;
+    padding: 10px 18px;
+    color: white;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* MAIN LAYOUT */
+
+.main-layout {
+    width: 95%;
+    max-width: 1550px;
+    min-height: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.12fr 1.08fr;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+}
+
+/* LEFT PANEL */
+
+.left-panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 15px 0;
+}
+
+.greeting {
+    text-align: center;
+}
+
+.greeting h1 {
+    font-size: clamp(40px, 4.2vw, 68px);
+    color: white;
+    text-shadow: 0 0 15px #ff70ad, 0 3px 20px #ff70ad;
+    animation: float 3s ease-in-out infinite;
+}
+
+.greeting p {
+    font-size: clamp(17px, 1.55vw, 23px);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.funny-text {
+    color: #ffe1f0;
+}
+
+.speech-bubble {
+    display: inline-block;
+    margin-top: 17px;
+    padding: 14px 20px;
+    border: 2px solid #ffffffb0;
+    border-radius: 30px;
+    background: #ffffff20;
+    backdrop-filter: blur(15px);
+    font-weight: 800;
+    animation: float 3s ease-in-out infinite;
+}
+
+/* VIDEO CARD */
+
+.meme-card {
+    padding: 15px;
+    border: 1px solid #ffffffa0;
+    border-radius: 28px;
+    background: rgba(255,255,255,.17);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 12px 35px #40132d45;
+    text-align: center;
+}
+
+.meme-card h3 {
+    margin-bottom: 14px;
+    color: white;
+    font-size: 18px;
+}
+
+.meme-card video {
+    display: block;
+    width: 100%;
+    height: 205px;
+    object-fit: contain;
+    border-radius: 18px;
+    background: rgba(30,10,25,.65);
+}
+
+.meme-card p {
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+.video-frame {
+    width: 100%;
+    height: 245px;
+    overflow: hidden;
+    border: 3px solid rgba(255,255,255,.9);
+    border-radius: 20px;
+    background: #4a263d;
+    box-shadow: 0 0 15px #ff9acb80;
+}
+
+.video-frame video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transform: scale(1.25);
+}
+
+/* CENTRE DUCK */
+
+.photo-section {
+    position: relative;
+    min-width: 0;
+    height: 700px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: visible;
+    isolation: isolate;
+}
+
+.photo-aura {
+    position: absolute;
+    width: 80%;
+    height: 70%;
+    background: #ff65a9;
+    filter: blur(90px);
+    opacity: .55;
+    border-radius: 50%;
+}
+
+.her-photo {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    width: 115%;
+    max-width: 560px;
+    object-fit: contain;
+    object-position: center bottom;
+    filter:
+        drop-shadow(0 0 2px #fff)
+        drop-shadow(0 0 5px #fff)
+        drop-shadow(0 0 9px #ffb5dc)
+        drop-shadow(0 0 17px #ff70b5)
+        drop-shadow(0 0 28px #ff4caa);
+    animation:
+        popIn 1.2s ease-out,
+        photoFloat 4s ease-in-out 1.2s infinite;
+}
+
+.decoration {
+    position: absolute;
+    z-index: 5;
+    font-size: 42px;
+    filter: drop-shadow(0 0 8px #ff8bc2);
+    animation: decorationFloat 3s ease-in-out infinite;
+}
+
+.heart-a { top: 8%; right: 3%; }
+.heart-b { top: 35%; left: -3%; }
+.heart-c { bottom: 18%; right: -2%; }
+.heart-d { top: 12%; left: 2%; }
+
+/* REMINDER CARD */
+
+.right-panel {
+    min-width: 0;
+}
+
+.settings-card {
+    padding: 28px 24px;
+    border: 1px solid #ffffffb0;
+    border-radius: 32px;
+    background: rgba(255,255,255,.20);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 15px 45px #40132d45;
+}
+
+.settings-card h2 {
+    text-align: center;
+    font-size: clamp(19px, 1.8vw, 26px);
+    margin-bottom: 20px;
+    color: white;
+    text-shadow: 0 2px 12px #ff85b9;
+}
+
+.form-group {
+    padding: 14px 0;
+    border-bottom: 1px solid #ffffff60;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ffffffb0;
+    border-radius: 14px;
+    background: rgba(255,255,255,.27);
+    color: white;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input::placeholder {
+    color: #ffe6f2;
+}
+
+.form-group select option {
+    color: #75485f;
+    background: #ffe5f0;
+}
+
+.time-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.time-row input {
+    min-width: 0;
+}
+
+.time-row span {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.consent input {
+    accent-color: var(--pink-dark);
+    margin-top: 2px;
+}
+
+.start-button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border: 2px solid #ffffffb0;
+    border-radius: 40px;
+    background: linear-gradient(120deg,#ff91bd,#ee5799);
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 25px #ec579970;
+    transition: .3s;
+}
+
+.start-button:hover {
+    transform: translateY(-4px) scale(1.025);
+    box-shadow: 0 12px 30px #ff73b9a0;
+}
+
+#status-message,
+#statusMessage {
+    text-align: center;
+    margin-top: 12px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.status-message.error {
+    color: #ffe0e0;
+}
+
+.status-message.success {
+    color: #fff;
+}
+
+/* BOTTOM FEATURE CARDS */
+
+.feature-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: -4px auto 28px;
+    position: relative;
+    z-index: 5;
+}
+
+.feature-cards button {
+    width: 225px;
+    padding: 16px;
+    border: 1px solid #ffffffb0;
+    border-radius: 24px;
+    background: rgba(255,255,255,.24);
+    backdrop-filter: blur(20px);
+    color: white;
+    font-family: inherit;
+    font-size: 27px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px #40132d30;
+    transition: .3s;
+}
+
+.feature-cards button span {
+    display: block;
+    margin-top: 7px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.feature-cards button:hover {
+    transform: translateY(-8px);
+    background: rgba(255,255,255,.38);
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    color: white;
+    font-weight: 700;
+}
+
+/* ==========================================
+   NEW FEATURE SECTIONS
+   ========================================== */
+
+/* General section layout */
+
+.feature-section {
+    width: 92%;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 30px;
+    background: rgba(255,255,255,.19);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 12px 35px rgba(65,15,48,.25);
+    scroll-margin-top: 25px;
+}
+
+.feature-section h2 {
+    margin-bottom: 12px;
+    text-align: center;
+    color: white;
+    font-size: clamp(22px, 3vw, 32px);
+    text-shadow: 0 2px 12px #ff85b9;
+}
+
+.section-description {
+    text-align: center;
+    margin-bottom: 22px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+/* Water tracker */
+
+.water-tracker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: center;
+}
+
+.water-card,
+.goal-card,
+.streak-card,
+.surprise-card,
+.history-card {
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 25px;
+    background: rgba(255,255,255,.18);
+    box-shadow: 0 8px 25px rgba(65,15,48,.18);
+}
+
+.water-total {
+    text-align: center;
+    margin: 18px 0;
+}
+
+.water-total strong {
+    display: block;
+    font-size: clamp(30px, 5vw, 48px);
+    color: white;
+    text-shadow: 0 2px 12px #ff75aa;
+}
+
+.water-total span {
+    font-weight: 700;
+}
+
+.progress-track {
+    width: 100%;
+    height: 19px;
+    margin: 18px 0 10px;
+    border-radius: 30px;
+    overflow: hidden;
+    background: rgba(255,255,255,.35);
+    border: 1px solid rgba(255,255,255,.7);
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg,#ff9bc8,#ec5797);
+    box-shadow: 0 0 12px #ff83b4;
+    transition: width .5s ease;
+}
+
+.water-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.water-buttons button,
+.goal-card button,
+.surprise-card button,
+.history-card button {
+    padding: 11px 18px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 30px;
+    background: linear-gradient(120deg,#ff91bd,#ee5799);
+    color: white;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.water-buttons button:hover,
+.goal-card button:hover,
+.surprise-card button:hover,
+.history-card button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px #ec579970;
+}
+
+/* Daily goal */
+
+.goal-card {
+    margin-top: 20px;
+}
+
+.goal-card label {
+    display: block;
+    margin: 12px 0 8px;
+    font-weight: 700;
+}
+
+.goal-card input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ffffffb0;
+    border-radius: 14px;
+    background: rgba(255,255,255,.25);
+    color: white;
+    font-family: inherit;
+    font-weight: 700;
+    outline: none;
+}
+
+.goal-card input::placeholder {
+    color: #ffe6f2;
+}
+
+/* Duck mood */
+
+.duck-mood-card {
+    text-align: center;
+    padding: 20px;
+}
+
+.duck-mood-card img {
+    width: 160px;
+    max-width: 60%;
+    height: 160px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 15px #ff83b4);
+    animation: photoFloat 3s ease-in-out infinite;
+}
+
+.duck-mood-card p {
+    margin-top: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.duck-sleepy {
+    filter: saturate(.75) drop-shadow(0 0 12px #ff83b4) !important;
+}
+
+.duck-happy {
+    filter: saturate(1.2) drop-shadow(0 0 15px #ff83b4) !important;
+}
+
+.duck-hopeful {
+    filter: brightness(1.05) drop-shadow(0 0 15px #ff83b4) !important;
+}
+
+.duck-celebrating {
+    filter: saturate(1.5) drop-shadow(0 0 22px #ff4caa) !important;
+    animation: celebration 1s ease-in-out infinite !important;
+}
+
+/* Streaks */
+
+.streak-card {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.streak-card strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 35px;
+    color: white;
+}
+
+.weekly-progress {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 12px;
+    min-height: 160px;
+    margin-top: 22px;
+}
+
+.weekly-day {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.weekly-bar {
+    width: min(100%, 35px);
+    height: 85px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255,255,255,.3);
+    border: 1px solid rgba(255,255,255,.6);
+}
+
+.weekly-fill {
+    width: 100%;
+    height: 0;
+    border-radius: 20px;
+    background: linear-gradient(180deg,#ffb8d7,#ec5797);
+    transition: height .5s ease;
+}
+
+.weekly-day.completed .weekly-fill {
+    box-shadow: 0 0 12px #ff83b4;
+}
+
+.weekly-day small {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Achievements */
+
+.achievement-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.achievement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 18px;
+    background: rgba(255,255,255,.16);
+}
+
+.achievement > span {
+    font-size: 25px;
+}
+
+.achievement strong,
+.achievement small {
+    display: block;
+}
+
+.achievement strong {
+    margin-bottom: 4px;
+}
+
+.achievement small {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.achievement.locked {
+    opacity: .55;
+}
+
+.achievement.unlocked {
+    background: rgba(255,220,239,.3);
+    box-shadow: 0 0 12px #ff83b430;
+}
+
+/* Reminder history */
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.history-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 18px;
+    background: rgba(255,255,255,.17);
+}
+
+.history-item p {
+    flex: 1 1 180px;
+    font-weight: 700;
+}
+
+.history-item small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.history-status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.25);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.history-status.submitted,
+.history-status.dry_run {
+    background: rgba(170,255,205,.3);
+}
+
+.history-status.failed {
+    background: rgba(255,150,150,.35);
+}
+
+/* Personal surprises */
+
+.surprise-card {
+    text-align: center;
+}
+
+.surprise-card p {
+    min-height: 45px;
+    margin: 18px 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.surprise-card button {
+    font-size: 15px;
+}
+
+/* ANIMATIONS */
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-11px); }
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(.72) translateY(45px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes photoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes decorationFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    50% {
+        transform: translateY(-15px) rotate(7deg);
+    }
+}
+
+@keyframes celebration {
+    0%, 100% { transform: scale(1) rotate(-3deg); }
+    50% { transform: scale(1.08) rotate(3deg); }
+}
+
+/* GLASS PANEL FINISH */
+
+.settings-card,
+.meme-card,
+.feature-cards button {
+    border-color: rgba(255,255,255,.75);
+    box-shadow:
+        0 0 18px rgba(255,120,180,.18),
+        0 12px 35px rgba(65,15,48,.25);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width: 1050px) {
+    .main-layout {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .photo-section {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        height: 500px;
+    }
+
+    .left-panel { grid-column: 1; }
+    .right-panel { grid-column: 2; }
+}
+
+@media(max-width: 800px) {
+    .water-tracker {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-section {
+        padding: 22px;
+    }
+}
+
+@media(max-width: 650px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    .navbar {
+        width: 94%;
+        border-radius: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .logo {
+        width: 100%;
+        text-align: center;
+    }
+
+    .nav-links {
+        gap: 16px;
+        font-size: 13px;
+    }
+
+    .nav-love {
+        display: none;
+    }
+
+    .main-layout {
+        display: flex;
+        flex-direction: column;
+        width: 92%;
+    }
+
+    .photo-section {
+        order: -1;
+        width: 100%;
+        height: 490px;
+    }
+
+    .her-photo {
+        max-width: 360px;
+        width: 100%;
+    }
+
+    .left-panel,
+    .right-panel {
+        width: 100%;
+    }
+
+    .greeting h1 {
+        font-size: 48px;
+    }
+
+    .meme-card video {
+        height: 190px;
+    }
+
+    .video-frame {
+        height: 220px;
+    }
+
+    .settings-card {
+        padding: 22px 17px;
+    }
+
+    .feature-cards {
+        width: 92%;
+    }
+
+    .feature-cards button {
+        width: 100%;
+    }
+
+    .feature-section {
+        width: 92%;
+        padding: 20px 15px;
+        margin: 24px auto;
+    }
+
+    .water-card,
+    .goal-card,
+    .streak-card,
+    .surprise-card,
+    .history-card {
+        padding: 18px;
+    }
+
+    .achievement-list {
+        grid-template-columns: 1fr;
+    }
+
+    .weekly-progress {
+        gap: 5px;
+    }
+
+    .weekly-day small {
+        font-size: 9px;
+    }
+
+    .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ==========================================
+   HYDROREMINDER - MATCHED FEATURE STYLES
+   ========================================== */
+
+/* Main feature sections */
+
+.content-section {
+    width: 92%;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 30px;
+    background: rgba(255,255,255,.19);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 12px 35px rgba(65,15,48,.25);
+    scroll-margin-top: 25px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: clamp(23px, 3vw, 32px);
+    color: white;
+    text-shadow: 0 2px 12px #ff85b9;
+}
+
+.section-heading p {
+    margin-top: 8px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Dashboard layout */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.glass-card {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 25px;
+    background: rgba(255,255,255,.20);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 25px rgba(65,15,48,.18);
+}
+
+.glass-card h3 {
+    color: white;
+    font-size: 20px;
+}
+
+/* Water tracker */
+
+.water-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.water-top p {
+    margin-top: 8px;
+    font-size: 19px;
+}
+
+.water-icon {
+    font-size: 38px;
+}
+
+#water-percent {
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+.water-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.water-buttons button,
+.goal-editor button,
+.duck-card button,
+.history-heading button,
+.surprise-card button {
+    padding: 12px 18px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 30px;
+    background: linear-gradient(120deg,#ff91bd,#ee5799);
+    color: white;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.water-buttons button:hover,
+.goal-editor button:hover,
+.duck-card button:hover,
+.history-heading button:hover,
+.surprise-card button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px #ec579970;
+}
+
+/* Daily goal editor */
+
+.goal-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,.45);
+}
+
+.goal-editor label {
+    font-weight: 700;
+}
+
+.goal-editor input {
+    width: 110px;
+    padding: 11px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 12px;
+    background: rgba(255,255,255,.3);
+    color: white;
+    font-family: inherit;
+    font-weight: 700;
+}
+
+/* Duck mood */
+
+.duck-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.duck-card img {
+    width: 170px;
+    height: 170px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 15px #ff83b4);
+    animation: duckFloat 3s ease-in-out infinite;
+}
+
+.duck-card p {
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+.duck-card button {
+    margin-top: 8px;
+}
+
+.duck-sleepy {
+    filter: saturate(.75) drop-shadow(0 0 12px #ff83b4) !important;
+}
+
+.duck-happy,
+.duck-hopeful {
+    filter: saturate(1.2) drop-shadow(0 0 15px #ff83b4) !important;
+}
+
+.duck-celebrating {
+    filter: saturate(1.5) drop-shadow(0 0 22px #ff4caa) !important;
+}
+
+/* Streak */
+
+.streak-card {
+    text-align: center;
+    justify-content: center;
+}
+
+.big-emoji {
+    display: block;
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.streak-card h3 {
+    font-size: 25px;
+}
+
+.streak-card p {
+    margin-top: 10px;
+}
+
+/* Weekly progress */
+
+.weekly-card h3 {
+    margin-bottom: 20px;
+}
+
+.weekly-progress {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 150px;
+}
+
+.weekly-day {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.weekly-bar {
+    width: min(100%, 34px);
+    height: 85px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255,255,255,.3);
+}
+
+.weekly-fill {
+    width: 100%;
+    height: 0;
+    border-radius: 20px;
+    background: linear-gradient(180deg,#ffb8d7,#ec5797);
+    transition: height .5s ease;
+}
+
+.weekly-day small {
+    font-size: 10px;
+}
+
+/* Achievements */
+
+.achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.achievement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 18px;
+    background: rgba(255,255,255,.19);
+}
+
+.achievement > span {
+    font-size: 27px;
+}
+
+.achievement strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.achievement p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.achievement.locked {
+    opacity: .55;
+}
+
+.achievement.unlocked {
+    background: rgba(255,220,239,.3);
+    box-shadow: 0 0 12px #ff83b430;
+}
+
+/* Reminder history */
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+#history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#history-list > p {
+    line-height: 1.6;
+}
+
+.history-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 18px;
+    background: rgba(255,255,255,.17);
+}
+
+.history-item p {
+    flex: 1 1 180px;
+    font-weight: 700;
+}
+
+.history-item small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.history-status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.25);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.history-status.submitted,
+.history-status.dry_run {
+    background: rgba(170,255,205,.3);
+}
+
+.history-status.failed {
+    background: rgba(255,150,150,.35);
+}
+
+/* Personal surprises */
+
+.surprise-card {
+    width: 92%;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 40px 25px;
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 30px;
+    background: rgba(255,255,255,.20);
+    backdrop-filter: blur(20px);
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(65,15,48,.2);
+}
+
+.surprise-envelope {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.surprise-card h2 {
+    color: white;
+    text-shadow: 0 2px 12px #ff85b9;
+}
+
+.surprise-card p {
+    min-height: 45px;
+    margin: 20px 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+/* Status messages */
+
+#water-status {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Duck animation */
+
+@keyframes duckFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+/* Mobile layout */
+
+@media(max-width: 800px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .achievement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .content-section {
+        width: 94%;
+        padding: 20px 15px;
+    }
+
+    .surprise-card {
+        width: 94%;
+        padding: 28px 18px;
+    }
+}
+
+@media(max-width: 480px) {
+    .water-buttons button {
+        flex: 1 1 40%;
+    }
+
+    .goal-editor {
+        align-items: stretch;
+    }
+
+    .goal-editor input {
+        flex: 1;
+    }
+
+    .weekly-progress {
+        gap: 5px;
+    }
+
+    .weekly-day {
+        font-size: 10px;
+    }
+
+    .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

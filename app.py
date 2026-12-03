@@ -1,0 +1,542 @@
+import os
+import re
+import random
+from datetime import datetime, date, timedelta
+
+from flask import Flask, render_template, request, jsonify
+from dotenv import load_dotenv
+from sqlalchemy import inspect, text, func
+
+from database.database import db, User, ReminderLog, WaterEntry
+from services.scheduler import start_scheduler
+
+load_dotenv()
+
+app = Flask(__name__)
+
+app.config["SECRET_KEY"] = os.getenv(
+    "FLASK_SECRET_KEY", "development-key"
+)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///hydroreminder.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+
+
+# CREATE DATABASE TABLES AND UPDATE EXISTING DATABASE
+
+with app.app_context():
+    db.create_all()
+
+    columns = {
+        column["name"]
+        for column in inspect(db.engine).get_columns("user")
+    }
+
+    if "daily_goal_ml" not in columns:
+        with db.engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE user ADD COLUMN daily_goal_ml INTEGER DEFAULT 2000"
+                )
+            )
+
+
+# BASIC ROUTES
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/verify")
+def verify():
+    return render_template("verify.html")
+
+
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+
+# HELPER FUNCTIONS
+
+def clean_phone(phone):
+    digits = re.sub(r"\D", "", phone or "")
+
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+
+    return digits if len(digits) == 10 else None
+
+
+def get_user(phone):
+    number = clean_phone(phone)
+
+    if not number:
+        return None
+
+    return User.query.filter_by(phone=number).first()
+
+
+def valid_time(value):
+    try:
+        datetime.strptime(value, "%H:%M")
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
+def today_total(user):
+    total = db.session.query(
+        func.coalesce(func.sum(WaterEntry.amount_ml), 0)
+    ).filter(
+        WaterEntry.user_id == user.id,
+        func.date(WaterEntry.logged_at) == date.today().isoformat()
+    ).scalar()
+
+    return int(total or 0)
+
+
+def daily_totals(user, days=370):
+    start = date.today() - timedelta(days=days - 1)
+
+    rows = db.session.query(
+        func.date(WaterEntry.logged_at),
+        func.sum(WaterEntry.amount_ml)
+    ).filter(
+        WaterEntry.user_id == user.id,
+        WaterEntry.logged_at >= datetime.combine(
+            start, datetime.min.time()
+        )
+    ).group_by(
+        func.date(WaterEntry.logged_at)
+    ).all()
+
+    return {
+        day: int(amount or 0)
+        for day, amount in rows
+    }
+
+
+def calculate_streak(user):
+    totals = daily_totals(user)
+    goal = user.daily_goal_ml or 2000
+
+    current_day = date.today()
+
+    if totals.get(current_day.isoformat(), 0) < goal:
+        current_day -= timedelta(days=1)
+
+    streak = 0
+
+    while totals.get(current_day.isoformat(), 0) >= goal:
+        streak += 1
+        current_day -= timedelta(days=1)
+
+    return streak
+
+
+def get_achievements(user, total, streak):
+    goal = user.daily_goal_ml or 2000
+
+    first_sip = WaterEntry.query.filter_by(
+        user_id=user.id
+    ).first() is not None
+
+    return [
+        {
+            "name": "First Sip",
+            "description": "Log your first glass of water.",
+            "unlocked": first_sip
+        },
+        {
+            "name": "Hydration Hero",
+            "description": "Reach your daily water goal.",
+            "unlocked": total >= goal
+        },
+        {
+            "name": "Three Day Glow",
+            "description": "Complete your goal for 3 days.",
+            "unlocked": streak >= 3
+        },
+        {
+            "name": "Week of Water",
+            "description": "Complete your goal for 7 days.",
+            "unlocked": streak >= 7
+        }
+    ]
+
+
+# SAVE REMINDER SETTINGS
+
+@app.route("/api/reminders", methods=["POST"])
+def save_reminders():
+    data = request.get_json(silent=True) or {}
+
+    phone = clean_phone(data.get("phone"))
+
+    try:
+        interval = int(data.get("interval"))
+    except (ValueError, TypeError):
+        return jsonify(
+            success=False,
+            message="Invalid interval."
+        ), 400
+
+    start_time = data.get("start_time")
+    end_time = data.get("end_time")
+
+    if not phone:
+        return jsonify(
+            success=False,
+            message="Enter a valid 10-digit number."
+        ), 400
+
+    if interval not in [30, 45, 60, 90, 120]:
+        return jsonify(
+            success=False,
+            message="Invalid interval."
+        ), 400
+
+    if not valid_time(start_time) or not valid_time(end_time):
+        return jsonify(
+            success=False,
+            message="Invalid reminder hours."
+        ), 400
+
+    if start_time >= end_time:
+        return jsonify(
+            success=False,
+            message="End time must be later than start time."
+        ), 400
+
+    if data.get("consent") is not True:
+        return jsonify(
+            success=False,
+            message="Please provide consent."
+        ), 400
+
+    user = User.query.filter_by(phone=phone).first()
+
+    if user is None:
+        user = User(phone=phone)
+        db.session.add(user)
+
+    user.interval = interval
+    user.start_time = start_time
+    user.end_time = end_time
+    user.consent = True
+    user.active = True
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Could not save reminder settings")
+
+        return jsonify(
+            success=False,
+            message="Could not save settings."
+        ), 500
+
+    return jsonify(
+        success=True,
+        active=True,
+        message="Your reminders are set up! 💗"
+    )
+
+
+# GET REMINDER STATUS
+
+@app.route("/api/reminders/status")
+def reminder_status():
+    user = get_user(request.args.get("phone"))
+
+    if not user:
+        return jsonify(
+            success=False,
+            message="User not found."
+        ), 404
+
+    return jsonify(
+        success=True,
+        active=user.active
+    )
+
+# PAUSE / RESUME REMINDERS
+
+@app.route("/api/reminders/toggle", methods=["POST"])
+def toggle_reminders():
+    data = request.get_json(silent=True) or {}
+
+    phone = clean_phone(data.get("phone"))
+    active = data.get("active")
+
+    if not phone or not isinstance(active, bool):
+        return jsonify(
+            success=False,
+            message="Invalid request."
+        ), 400
+
+    user = User.query.filter_by(phone=phone).first()
+
+    if user is None:
+        return jsonify(
+            success=False,
+            message="No reminder settings found."
+        ), 404
+
+    user.active = active
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Could not update reminder status")
+
+        return jsonify(
+            success=False,
+            message="Could not update status."
+        ), 500
+
+    message = (
+        "Reminders resumed! 💗"
+        if active
+        else "Reminders paused. 🦆"
+    )
+
+    return jsonify(
+        success=True,
+        active=user.active,
+        message=message
+    )
+
+
+# REMINDER HISTORY
+
+@app.route("/api/reminders/history")
+def reminder_history():
+    user = get_user(request.args.get("phone"))
+
+    if not user:
+        return jsonify(
+            success=False,
+            message="User not found."
+        ), 404
+
+    logs = ReminderLog.query.filter_by(
+        user_id=user.id
+    ).order_by(
+        ReminderLog.attempted_at.desc()
+    ).limit(20).all()
+
+    history = []
+
+    for log in logs:
+        history.append({
+            "message": log.message,
+            "status": log.status,
+            "attempted_at": (
+                log.attempted_at.isoformat()
+                if log.attempted_at else None
+            ),
+            "error": log.error
+        })
+
+    return jsonify(
+        success=True,
+        history=history
+    )
+
+
+# WATER TRACKER DASHBOARD
+
+@app.route("/api/water", methods=["GET"])
+def water_dashboard():
+    user = get_user(request.args.get("phone"))
+
+    if not user:
+        return jsonify(
+            success=False,
+            message="Save your phone number in reminder settings first."
+        ), 404
+
+    total = today_total(user)
+    goal = user.daily_goal_ml or 2000
+    streak = calculate_streak(user)
+
+    progress = min(
+        100,
+        round(total / goal * 100)
+    )
+
+    if total >= goal:
+        mood = "celebrating"
+        message = "YOU DID IT! The duck is so proud! 🎉"
+
+    elif total >= goal * 0.5:
+        mood = "happy"
+        message = "You're doing amazing! Keep sipping! 💗"
+
+    elif total > 0:
+        mood = "hopeful"
+        message = "A few more sips, bestie! 🦆"
+
+    else:
+        mood = "sleepy"
+        message = "The duck is waiting for your first sip. 🥺"
+
+    weekly_totals = daily_totals(user, 7)
+
+    weekly = []
+
+    for i in range(6, -1, -1):
+        day = date.today() - timedelta(days=i)
+        amount = weekly_totals.get(day.isoformat(), 0)
+
+        weekly.append({
+            "date": day.isoformat(),
+            "day": day.strftime("%a"),
+            "amount": amount,
+            "completed": amount >= goal
+        })
+
+    return jsonify(
+        success=True,
+        total=total,
+        goal=goal,
+        progress=progress,
+        streak=streak,
+        mood=mood,
+        mood_message=message,
+        weekly=weekly,
+        achievements=get_achievements(user, total, streak)
+    )
+
+
+# ADD WATER
+
+@app.route("/api/water", methods=["POST"])
+def add_water():
+    data = request.get_json(silent=True) or {}
+
+    user = get_user(data.get("phone"))
+
+    if not user:
+        return jsonify(
+            success=False,
+            message="Save your phone number first."
+        ), 404
+
+    try:
+        amount = int(data.get("amount_ml"))
+    except (ValueError, TypeError):
+        return jsonify(
+            success=False,
+            message="Invalid water amount."
+        ), 400
+
+    if amount not in [100, 150, 200, 250, 300, 500]:
+        return jsonify(
+            success=False,
+            message="Choose a valid water amount."
+        ), 400
+
+    entry = WaterEntry(
+        user_id=user.id,
+        amount_ml=amount
+    )
+
+    db.session.add(entry)
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Could not save water entry")
+
+        return jsonify(
+            success=False,
+            message="Could not save water entry."
+        ), 500
+
+    return jsonify(
+        success=True,
+        message=f"{amount} ml added! Good job! 💗",
+        total=today_total(user)
+    )
+
+
+# UPDATE DAILY WATER GOAL
+
+@app.route("/api/water/goal", methods=["POST"])
+def update_goal():
+    data = request.get_json(silent=True) or {}
+
+    user = get_user(data.get("phone"))
+
+    if not user:
+        return jsonify(
+            success=False,
+            message="User not found."
+        ), 404
+
+    try:
+        goal = int(data.get("goal"))
+    except (ValueError, TypeError):
+        return jsonify(
+            success=False,
+            message="Invalid goal."
+        ), 400
+
+    if not 500 <= goal <= 5000:
+        return jsonify(
+            success=False,
+            message="Goal must be between 500 and 5000 ml."
+        ), 400
+
+    user.daily_goal_ml = goal
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Could not update daily goal")
+
+        return jsonify(
+            success=False,
+            message="Could not update goal."
+        ), 500
+
+    return jsonify(
+        success=True,
+        message="Daily goal updated! 🎀"
+    )
+
+
+# PERSONAL SURPRISES
+
+@app.route("/api/surprise")
+def surprise():
+    notes = [
+        "A little reminder: you're someone's favourite person. 💗",
+        "If I could send you one thing right now, it would be a hug. 🫂",
+        "You make ordinary days feel special. 🎀",
+        "The duck says you're doing great. I agree. 🦆",
+        "Here's your reminder that you're loved more than you know. ♡",
+        "If today feels heavy, take it one sip and one step at a time. 💕"
+    ]
+
+    return jsonify(
+        success=True,
+        message=random.choice(notes)
+    )
+
+
+# START APPLICATION
+
+if __name__ == "__main__":
+    start_scheduler(app)
+    app.run(debug=True, use_reloader=False)

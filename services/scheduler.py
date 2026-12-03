@@ -1,0 +1,94 @@
+from apscheduler.schedulers.background import BackgroundScheduler
+from datetime import datetime
+
+from database.database import db, User, ReminderLog
+from services.whatsapp_service import send_reminder
+from services.messages import get_random_message
+
+scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
+
+
+def send_scheduled_reminder(app):
+
+    with app.app_context():
+
+        users = User.query.filter_by(
+            active=True,
+            consent=True
+        ).all()
+
+        now = datetime.now()
+
+        for user in users:
+
+            current_time = now.strftime("%H:%M")
+
+            if not (user.start_time <= current_time <= user.end_time):
+                continue
+
+            if user.last_reminder_at:
+                elapsed = (
+                    now - user.last_reminder_at
+                ).total_seconds() / 60
+
+                if elapsed < user.interval:
+                    continue
+
+            message = get_random_message()
+
+            log = ReminderLog(
+                user_id=user.id,
+                message=message,
+                status="pending"
+            )
+
+            db.session.add(log)
+
+            try:
+                result = send_reminder(user.phone, message)
+
+                if result.get("dry_run"):
+                    log.status = "dry_run"
+                    print(f"Test reminder generated for {user.phone}")
+
+                else:
+                    log.status = "submitted"
+                    print(f"WhatsApp request submitted for {user.phone}")
+
+                user.last_reminder_at = now
+                db.session.commit()
+
+            except Exception as error:
+
+                db.session.rollback()
+
+                failed_log = ReminderLog(
+                    user_id=user.id,
+                    message=message,
+                    status="failed",
+                    error=str(error)
+                )
+
+                db.session.add(failed_log)
+                db.session.commit()
+
+                print(f"Reminder failed for {user.phone}: {error}")
+
+
+def start_scheduler(app):
+
+    if not scheduler.running:
+
+        scheduler.add_job(
+            send_scheduled_reminder,
+            "interval",
+            minutes=1,
+            args=[app],
+            id="hydration_reminder",
+            replace_existing=True,
+            max_instances=1
+        )
+
+        scheduler.start()
+
+        print("HydroReminder scheduler started!")
