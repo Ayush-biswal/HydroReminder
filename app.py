@@ -6,6 +6,7 @@ from datetime import datetime, date, timedelta
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 from functools import wraps
 import hmac
+import hashlib
 from threading import Lock
 from dotenv import load_dotenv
 from sqlalchemy import inspect, text, func
@@ -72,6 +73,29 @@ with app.app_context():
                 )
             )
 
+    reminder_columns = {
+        column["name"]
+        for column in inspect(db.engine).get_columns("reminder_log")
+    }
+
+    if "whatsapp_message_id" not in reminder_columns:
+        with db.engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE reminder_log "
+                    "ADD COLUMN whatsapp_message_id VARCHAR(255)"
+                )
+            )
+
+    with db.engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                "ix_reminder_log_whatsapp_message_id "
+                "ON reminder_log (whatsapp_message_id)"
+            )
+        )
+
 
 # LOGIN AND LOGOUT
 
@@ -93,7 +117,6 @@ def login():
 def logout():
     session.clear()
     return jsonify(success=True)
-
 
 
 # SECURE SCHEDULER ENDPOINT
@@ -124,6 +147,95 @@ def run_scheduler():
 
     finally:
         scheduler_run_lock.release()
+
+
+# WHATSAPP WEBHOOK
+
+@app.route("/webhook", methods=["GET", "POST"])
+def whatsapp_webhook():
+
+    if request.method == "GET":
+        verify_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+        mode = request.args.get("hub.mode")
+        token = request.args.get("hub.verify_token")
+        challenge = request.args.get("hub.challenge", "")
+
+        if mode == "subscribe" and verify_token and hmac.compare_digest(
+            token or "", verify_token
+        ):
+            return challenge, 200
+
+        return "Verification failed", 403
+
+    app_secret = os.getenv("WHATSAPP_APP_SECRET", "")
+    signature = request.headers.get("X-Hub-Signature-256", "")
+
+    if not app_secret:
+        app.logger.error("WHATSAPP_APP_SECRET is not configured")
+        return "Webhook secret not configured", 500
+
+    expected_signature = "sha256=" + hmac.new(
+        app_secret.encode("utf-8"),
+        request.get_data(),
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(signature, expected_signature):
+        return "Invalid signature", 403
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        for entry in payload.get("entry", []):
+            for change in entry.get("changes", []):
+                value = change.get("value", {})
+
+                for status_update in value.get("statuses", []):
+                    message_id = status_update.get("id")
+                    new_status = status_update.get("status")
+
+                    if not message_id or new_status not in {
+                        "sent", "delivered", "read", "failed"
+                    }:
+                        continue
+
+                    log = ReminderLog.query.filter_by(
+                        whatsapp_message_id=message_id
+                    ).first()
+
+                    if log is None:
+                        app.logger.warning(
+                            "WhatsApp status received for unknown message ID"
+                        )
+                        continue
+
+                    priority = {
+                        "submitted": 0,
+                        "sent": 1,
+                        "delivered": 2,
+                        "read": 3,
+                        "failed": 4
+                    }
+
+                    current_priority = priority.get(log.status, 0)
+                    new_priority = priority.get(new_status, 0)
+
+                    if new_priority >= current_priority:
+                        log.status = new_status
+
+                    if new_status == "failed":
+                        errors = status_update.get("errors", [])
+                        if errors:
+                            log.error = str(errors)
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("WhatsApp webhook processing failed")
+        return "Webhook processing failed", 500
+
+    return "EVENT_RECEIVED", 200
 
 
 # BASIC ROUTES
@@ -175,7 +287,6 @@ def valid_time(value):
         return True
     except (ValueError, TypeError):
         return False
-
 
 
 def today_total(user):
@@ -356,6 +467,7 @@ def reminder_status():
         success=True,
         active=user.active
     )
+
 
 # PAUSE / RESUME REMINDERS
 

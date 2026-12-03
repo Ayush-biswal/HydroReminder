@@ -58,7 +58,15 @@ def send_scheduled_reminder(app):
                     print(f"Test reminder generated for {user.phone}")
 
                 else:
+                    messages = result.get("messages", [])
+                    message_id = messages[0].get("id") if messages else None
+
+                    if not message_id:
+                        raise ValueError("Meta did not return a WhatsApp message ID.")
+
                     log.status = "submitted"
+                    log.whatsapp_message_id = message_id
+
                     print(f"WhatsApp request submitted for {user.phone}")
 
                 user.last_reminder_at = now

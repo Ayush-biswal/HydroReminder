@@ -1,3 +1,4 @@
+
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
@@ -33,6 +34,13 @@ class ReminderLog(db.Model):
 
     message = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(20), default="pending")
+
+    whatsapp_message_id = db.Column(
+        db.String(255),
+        unique=True,
+        nullable=True
+    )
+
     attempted_at = db.Column(db.DateTime, default=datetime.utcnow)
     error = db.Column(db.Text, nullable=True)
 
