@@ -49,7 +49,7 @@ def send_reminder(number, message):
         "type": "template",
         "template": {
             "name": "hydroreminder_notification",
-            "language": {"code": "en_US"},
+            "language": {"code": "en"},
             "components": [{
                 "type": "body",
                 "parameters": [{
