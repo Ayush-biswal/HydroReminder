@@ -4,7 +4,7 @@ name: HydroReminder Scheduler
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
 
 concurrency:
   group: hydroreminder-scheduler
