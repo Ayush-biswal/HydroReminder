@@ -182,7 +182,7 @@ def whatsapp_webhook():
 
     # if not hmac.compare_digest(signature, expected_signature):
     #     return "Invalid signature", 403
-    app.logger.info(
+    app.logger.warning(
     "Webhook signature header present: %s",
     bool(signature)
     )
@@ -192,9 +192,9 @@ def whatsapp_webhook():
         expected_signature
     )
 
-    app.logger.info(
-        "Webhook signature valid: %s",
-        signature_valid
+    app.logger.warning(
+    "Webhook signature valid: %s",
+    signature_valid
     )
 
     if not signature_valid:
