@@ -1,9 +1,13 @@
-from apscheduler.schedulers.background import BackgroundScheduler
+
+from zoneinfo import ZoneInfo
 from datetime import datetime
+
+from apscheduler.schedulers.background import BackgroundScheduler
 
 from database.database import db, User, ReminderLog
 from services.whatsapp_service import send_reminder
 from services.messages import get_random_message
+
 
 scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
 
@@ -17,11 +21,13 @@ def send_scheduled_reminder(app):
             consent=True
         ).all()
 
-        now = datetime.now()
+        now = datetime.now(ZoneInfo("UTC")).replace(tzinfo=None)
+
+        current_time = datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).strftime("%H:%M")
 
         for user in users:
-
-            current_time = now.strftime("%H:%M")
 
             if not (user.start_time <= current_time <= user.end_time):
                 continue

@@ -6,15 +6,17 @@ from datetime import datetime, date, timedelta
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 from functools import wraps
 import hmac
+from threading import Lock
 from dotenv import load_dotenv
 from sqlalchemy import inspect, text, func
 
 from database.database import db, User, ReminderLog, WaterEntry
-from services.scheduler import start_scheduler
+from services.scheduler import start_scheduler, send_scheduled_reminder
 
 load_dotenv()
 
 app = Flask(__name__)
+scheduler_run_lock = Lock()
 
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
 
@@ -91,6 +93,38 @@ def login():
 def logout():
     session.clear()
     return jsonify(success=True)
+
+
+
+# SECURE SCHEDULER ENDPOINT
+
+@app.route("/api/scheduler/run", methods=["POST"])
+def run_scheduler():
+    scheduler_secret = os.getenv("SCHEDULER_SECRET", "")
+    auth_header = request.headers.get("Authorization", "")
+
+    if not scheduler_secret or not hmac.compare_digest(
+        auth_header, f"Bearer {scheduler_secret}"
+    ):
+        return jsonify(success=False, message="Unauthorized."), 401
+
+    if not scheduler_run_lock.acquire(blocking=False):
+        return jsonify(
+            success=False,
+            message="Scheduler is already running."
+        ), 409
+
+    try:
+        send_scheduled_reminder(app)
+
+        return jsonify(
+            success=True,
+            message="Scheduler executed."
+        )
+
+    finally:
+        scheduler_run_lock.release()
+
 
 # BASIC ROUTES
 
