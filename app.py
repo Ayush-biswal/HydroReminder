@@ -177,12 +177,13 @@ def valid_time(value):
         return False
 
 
+
 def today_total(user):
     total = db.session.query(
         func.coalesce(func.sum(WaterEntry.amount_ml), 0)
     ).filter(
         WaterEntry.user_id == user.id,
-        func.date(WaterEntry.logged_at) == date.today().isoformat()
+        func.date(WaterEntry.logged_at) == date.today()
     ).scalar()
 
     return int(total or 0)
