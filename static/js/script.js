@@ -205,7 +205,7 @@ async function loadDashboard() {
             duck.className = `duck-${data.mood}`;
         }
 
-        renderWeekly(data.weekly);
+        renderWeekly(data.weekly, data.goal);
         renderAchievements(data.achievements);
 
     } catch (error) {
@@ -218,7 +218,7 @@ async function loadDashboard() {
 // WEEKLY PROGRESS
 // ------------------------------
 
-function renderWeekly(weekly) {
+function renderWeekly(weekly, goal) {
     const container = document.getElementById("weekly-progress");
     container.innerHTML = "";
 
@@ -237,7 +237,7 @@ function renderWeekly(weekly) {
 
         const percent = Math.min(
             100,
-            Math.round(day.amount / Math.max(1, 2000) * 100)
+            Math.round(day.amount / Math.max(1, goal) * 100)
         );
 
         fill.style.height = day.completed ? "100%" : `${percent}%`;

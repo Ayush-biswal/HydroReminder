@@ -30,8 +30,11 @@ if not app.config["SECRET_KEY"]:
 
 database_url = os.getenv("DATABASE_URL", "sqlite:///hydroreminder.db")
 
-if database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql://", 1)
+# requirements.txt installs psycopg 3, so name that driver explicitly.
+for prefix in ("postgres://", "postgresql://"):
+    if database_url.startswith(prefix):
+        database_url = database_url.replace(prefix, "postgresql+psycopg://", 1)
+        break
 
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -69,7 +72,7 @@ with app.app_context():
         with db.engine.begin() as connection:
             connection.execute(
                 text(
-                    "ALTER TABLE user ADD COLUMN daily_goal_ml INTEGER DEFAULT 2000"
+                    'ALTER TABLE "user" ADD COLUMN daily_goal_ml INTEGER DEFAULT 2000'
                 )
             )
 
@@ -182,24 +185,17 @@ def whatsapp_webhook():
         hashlib.sha256
     ).hexdigest()
 
-    # if not hmac.compare_digest(signature, expected_signature):
-    #     return "Invalid signature", 403
-    app.logger.warning(
-    "Webhook signature header present: %s",
-    bool(signature)
-    )
-
-    signature_valid = hmac.compare_digest(
-        signature,
-        expected_signature
-    )
-
-    app.logger.warning(
-    "Webhook signature valid: %s",
-    signature_valid
-    )
-
-    if not signature_valid:
+    if not hmac.compare_digest(
+        signature.encode("utf-8"),
+        expected_signature.encode("utf-8")
+    ):
+        # Meta App Secrets are normally 32 hexadecimal characters.
+        app.logger.warning(
+            "Webhook signature invalid (header present: %s, "
+            "secret looks like an App Secret: %s)",
+            bool(signature),
+            bool(re.fullmatch(r"[0-9a-f]{32}", app_secret))
+        )
         return "Invalid signature", 403
 
     payload = request.get_json(silent=True) or {}
@@ -217,6 +213,12 @@ def whatsapp_webhook():
                         "sent", "delivered", "read", "failed"
                     }:
                         continue
+
+                    app.logger.warning(
+                        "WhatsApp status: %s, errors: %s",
+                        new_status,
+                        status_update.get("errors", [])
+                    )
 
                     log = ReminderLog.query.filter_by(
                         whatsapp_message_id=message_id

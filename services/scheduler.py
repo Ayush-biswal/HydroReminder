@@ -37,7 +37,8 @@ def send_scheduled_reminder(app):
                     now - user.last_reminder_at
                 ).total_seconds() / 60
 
-                if elapsed < user.interval:
+                # Allow for small differences in when the trigger arrives.
+                if elapsed < user.interval - 2:
                     continue
 
             message = get_random_message()
@@ -84,6 +85,8 @@ def send_scheduled_reminder(app):
                 )
 
                 db.session.add(failed_log)
+                # Wait for the next interval instead of retrying every run.
+                user.last_reminder_at = now
                 db.session.commit()
 
                 print(f"Reminder failed for {user.phone}: {error}")
