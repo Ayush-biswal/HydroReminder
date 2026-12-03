@@ -1,4 +1,6 @@
+
 import os
+import re
 import requests
 from dotenv import load_dotenv
 
@@ -9,16 +11,27 @@ PHONE_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID")
 VERSION = os.getenv("WHATSAPP_API_VERSION", "v25.0")
 
 DRY_RUN = os.getenv("WHATSAPP_DRY_RUN", "true").lower() == "true"
+ALLOWED_RECIPIENT = os.getenv("WHATSAPP_ALLOWED_RECIPIENT", "")
 
 URL = f"https://graph.facebook.com/{VERSION}/{PHONE_ID}/messages"
 
 
+def normalize_number(number):
+    digits = re.sub(r"\D", "", number or "")
+
+    if len(digits) == 10:
+        digits = "91" + digits
+
+    return digits
+
+
 def send_reminder(number, message):
 
-    number = number.strip()
+    number = normalize_number(number)
+    allowed = normalize_number(ALLOWED_RECIPIENT)
 
-    if len(number) == 10:
-        number = "91" + number
+    if not allowed or number != allowed:
+        raise ValueError("Recipient is not authorized for WhatsApp delivery.")
 
     if DRY_RUN:
         print("🦆 WHATSAPP TEST MODE")
