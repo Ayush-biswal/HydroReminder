@@ -167,16 +167,18 @@ def whatsapp_webhook():
 
         return "Verification failed", 403
 
-    app_secret = os.getenv("WHATSAPP_APP_SECRET", "")
+    app_secret = os.getenv("WHATSAPP_APP_SECRET", "").strip()
     signature = request.headers.get("X-Hub-Signature-256", "")
 
     if not app_secret:
         app.logger.error("WHATSAPP_APP_SECRET is not configured")
         return "Webhook secret not configured", 500
 
+    raw_body = request.get_data(cache=True)
+
     expected_signature = "sha256=" + hmac.new(
         app_secret.encode("utf-8"),
-        request.get_data(),
+        raw_body,
         hashlib.sha256
     ).hexdigest()
 
