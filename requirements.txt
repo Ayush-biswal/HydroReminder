@@ -4,3 +4,4 @@ python-dotenv
 APScheduler
 requests
 gunicorn
+psycopg2-binary
